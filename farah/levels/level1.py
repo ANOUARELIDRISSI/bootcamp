@@ -40,13 +40,20 @@ class Enemy:
 def create_level1():
     platforms = [
         Platform(0, 500, 800, 50, collidable=True),
-        Platform(200, 400, 60, 20, collidable=True),
-        Platform(300, 350, 60, 20, collidable=True),
-        Platform(400, 300, 60, 20, collidable=True),
-        Platform(600, 450, 60, 20, collidable=True),
+        Platform(70, 430, 80, 20, collidable=True),   # plus proche et plus large
+        Platform(170, 350, 80, 20, collidable=True),  # écart vertical réduit
+        Platform(270, 270, 80, 20, collidable=True),
+        Platform(370, 190, 80, 20, collidable=True),
     ]
     enemies = [
         Enemy(350, 468),
     ]
+    from coin import Coin
+    coins = [
+        Coin(70+40-10, 430-25),   # centre sur plateforme 1
+        Coin(170+40-10, 350-25),  # centre sur plateforme 2
+        Coin(270+40-10, 270-25),  # centre sur plateforme 3
+        Coin(370+40-10, 190-25),  # centre sur plateforme 4
+    ]
     door = pygame.Rect(750, 452, 32, 48)  # Porte jaune à la fin du niveau
-    return platforms, enemies, door
+    return platforms, enemies, door, coins

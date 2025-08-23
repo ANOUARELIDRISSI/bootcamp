@@ -14,17 +14,37 @@ class Game:
         self.player = Player(50, 452)  # Position sur le sol
         self.background = Background(SCREEN_WIDTH, SCREEN_HEIGHT)
         self.level_index = 0
-        self.max_levels = 2  # Mettez à jour selon le nombre de niveaux
+        self.max_levels = 5
         self.attempts = 3
         self.level = self.load_level(self.level_index)
+        self.coins = []
+        self.score = 0
 
     def load_level(self, index):
-        from levels.level1 import create_level1
-        # Ajoutez d'autres niveaux ici si besoin
-        return create_level1()
+        # Import dynamique des niveaux
+        if index == 0:
+            from levels.level1 import create_level1
+            platforms, enemies, door, coins = create_level1()
+        elif index == 1:
+            from levels.level2 import create_level2
+            platforms, enemies, door, coins = create_level2()
+        elif index == 2:
+            from levels.level3 import create_level3
+            platforms, enemies, door, coins = create_level3()
+        elif index == 3:
+            from levels.level4 import create_level4
+            platforms, enemies, door, coins = create_level4()
+        elif index == 4:
+            from levels.level5 import create_level5
+            platforms, enemies, door, coins = create_level5()
+        else:
+            from levels.level1 import create_level1
+            platforms, enemies, door, coins = create_level1()
+        self.coins = coins
+        return platforms, enemies, door
 
     def new(self):
-        self.player = Player(50, 452)  # Position sur le sol
+        self.player = Player(50, 452)
         self.level = self.load_level(self.level_index)
 
     def run(self):
@@ -41,6 +61,11 @@ class Game:
 
     def update(self, dt):
         platforms, enemies, door = self.level
+        # Gestion des pièces
+        for coin in self.coins[:]:
+            if self.player.rect.colliderect(coin.rect):
+                self.coins.remove(coin)
+                self.score += 1
         keys = pygame.key.get_pressed()
         self.player.update(keys, platforms, dt)
         self.background.update()
@@ -67,6 +92,12 @@ class Game:
     def draw(self):
         self.background.draw(self.screen)
         platforms, enemies, door = self.level
+        for coin in self.coins:
+            coin.draw(self.screen)
+        # Affichage du score
+        font = pygame.font.SysFont(None, 36)
+        score_text = font.render(f"Coins: {self.score}", True, (255, 215, 0))
+        self.screen.blit(score_text, (20, 20))
         for platform in platforms:
             platform.draw(self.screen)  # Correction : retirez camera_x
         for enemy in enemies:
